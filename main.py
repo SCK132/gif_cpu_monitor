@@ -201,7 +201,7 @@ class CpuGifWidget(QWidget):
 
         self.release_overlay: ReleaseOverlay | None = None
         self.bottom_bar: BottomBarOverlay | None = None
-        self.show_bottom_bar = self.settings.value("show_bottom_bar", False, type=bool)
+        self.show_bottom_bar = self.settings.value("show_bottom_bar", True, type=bool)
 
         # Movie for the tray icon
         self.tray_movie = QMovie(self.gif_path)
