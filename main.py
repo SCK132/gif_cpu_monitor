@@ -233,7 +233,9 @@ class CpuGifWidget(QWidget):
         self._update_from_cpu()
 
     def _default_gif_path(self) -> str:
-        return str(Path(__file__).parent / "ゼンノビ.gif")
+        if hasattr(sys, '_MEIPASS'):
+            return os.path.join(sys._MEIPASS, "animation.gif")
+        return str(Path(__file__).parent / "animation.gif")
 
     def _build_menu(self) -> None:
         self.menu.clear()

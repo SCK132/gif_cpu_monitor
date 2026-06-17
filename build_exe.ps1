@@ -13,6 +13,7 @@ if (-not (Test-Path $python)) {
 
 & $python -m pip install --upgrade pyinstaller
 
-& $python -m PyInstaller --noconfirm --onefile --windowed --add-data "ゼンノビ.gif;." --name gif_cpu_monitor main.py
+# Run PyInstaller using the spec file which handles UTF-8 characters better
+& $python -m PyInstaller --noconfirm gif_cpu_monitor.spec
 
 Write-Host "Build finished. See the 'dist' folder for gif_cpu_monitor.exe"
