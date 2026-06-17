@@ -65,11 +65,9 @@ class BottomBarOverlay(QWidget):
         screen = QApplication.primaryScreen()
         if screen is not None:
             geo = screen.availableGeometry()
-            sample = QMovie(self.gif_path)
-            sample.start()
-            frame_size = sample.frameRect().size()
-            h = max(32, frame_size.height())
-            w_single = max(32, frame_size.width())
+            pix = QPixmap(self.gif_path)
+            h = max(32, pix.height())
+            w_single = max(32, pix.width())
             total_w = w_single * count
             
             start_x = geo.right() - total_w
