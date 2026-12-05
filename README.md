@@ -57,7 +57,7 @@ python -m pip install -r requirements.txt pyinstaller
 .\build_exe.ps1
 ```
 
-ビルドが完了すると、`dist/cpu_monitor_ultrafast_utada.exe`、`dist/cpu_monitor_happycat.exe`、`dist/cpu_monitor_utada.exe` が作成されます。それぞれ名前のGIFを初期状態で内蔵し、単体で実行できます。設定は各exeで別々に保存されます。
+ビルドが完了すると、`dist/cpu_monitor_animation.exe`、`dist/cpu_monitor_ultrafast_utada.exe`、`dist/cpu_monitor_happycat.exe`、`dist/cpu_monitor_utada.exe` が作成されます。それぞれ名前のGIFを初期状態で内蔵し、単体で実行できます。設定は各exeで別々に保存されます。
 
 ### 2. GitHub Releases での配布
 

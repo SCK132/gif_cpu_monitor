@@ -14,6 +14,7 @@ if (-not (Test-Path $python)) {
 }
 
 $variants = @(
+    @{ Name = "cpu_monitor_animation"; Gif = "animation.gif" },
     @{ Name = "cpu_monitor_ultrafast_utada"; Gif = "ultrafast_utada.gif" },
     @{ Name = "cpu_monitor_happycat"; Gif = "happycat.gif" },
     @{ Name = "cpu_monitor_utada"; Gif = "utada.gif" }
