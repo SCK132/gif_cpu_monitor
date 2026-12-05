@@ -65,7 +65,7 @@ python -m pip install -r requirements.txt pyinstaller
 2. 右側にある **「Releases」** の項目から **「Create a new release」** をクリックします。
 3. **Choose a tag** で適当なバージョン名（例: `v1.0.0`）を入力し、Create new tag を選びます。
 4. **Release title** にタイトル（例: `Initial Release`）を入力し、**Describe this release** にアプリの説明や使い方を書きます（このREADMEの内容をコピーしても構いません）。
-5. `dist/cpu_monitor_ultrafast_utada.exe` と `dist/cpu_monitor_happycat.exe` をZIPファイルに圧縮し、「Attach binaries by dropping them here or selecting them.」のエリアにドラッグ＆ドロップしてアップロードします。各GIFを利用者に配布できる権利も確認してください。
+5. 配布するバージョンのexe（例: `dist/cpu_monitor_animation.exe`）をZIPファイルに圧縮し、「Attach binaries by dropping them here or selecting them.」のエリアにドラッグ＆ドロップしてアップロードします。GIFを利用者に配布できる権利も確認してください。
 6. **「Publish release」** ボタンを押せば公開完了です！
 
 これ以降、他の人は好きなバージョンをダウンロードして実行できます。
