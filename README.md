@@ -29,6 +29,7 @@ GitHubのリリースページ等からダウンロードした `gif_cpu_monitor
   - `Total`: 全体平均
   - `Physical`: 物理コア毎の平均
   - `Logical`: 論理コア単位
+  - Physical / Logical では通知領域のアイコンもコア数分表示します。Windowsの設定によっては一部が「隠れているインジケーター」に入ります。各アイコンを右クリックして同じメニューを開けます。
 - **Select Custom GIF...**: ローカルにある `.gif` ファイルを選択してアイコンやアニメーションを変更できます。
 - **Set Speed Multiplier**: アニメーション速度の倍率を数値で設定します（0.1〜5.0）。
 - **Set Sampling Rate (ms)**: CPUのサンプリング周期（ミリ秒）を設定します。
@@ -50,17 +51,13 @@ GitHubのリリースページ等からダウンロードした `gif_cpu_monitor
 ```powershell
 # 仮想環境がある場合は先に有効化してください
 .\.venv\Scripts\Activate.ps1    
+python -m pip install -r requirements.txt pyinstaller
 
 # ビルドスクリプトを実行
 .\build_exe.ps1
 ```
 
-※ 手動で実行する場合は以下のコマンドになります。
-```powershell
-python -m PyInstaller --noconfirm --onefile --windowed --add-data "animation.gif;." --name "gif_cpu_monitor" --windowed --onefile --icon=icon.ico main.py
-```
-
-ビルドが完了すると、`dist` フォルダの中に `gif_cpu_monitor.exe` というファイルが作成されます。
+ビルドが完了すると、`dist/cpu_monitor_ultrafast_utada.exe`、`dist/cpu_monitor_happycat.exe`、`dist/cpu_monitor_utada.exe` が作成されます。それぞれ名前のGIFを初期状態で内蔵し、単体で実行できます。設定は各exeで別々に保存されます。
 
 ### 2. GitHub Releases での配布
 
@@ -68,7 +65,7 @@ python -m PyInstaller --noconfirm --onefile --windowed --add-data "animation.gif
 2. 右側にある **「Releases」** の項目から **「Create a new release」** をクリックします。
 3. **Choose a tag** で適当なバージョン名（例: `v1.0.0`）を入力し、Create new tag を選びます。
 4. **Release title** にタイトル（例: `Initial Release`）を入力し、**Describe this release** にアプリの説明や使い方を書きます（このREADMEの内容をコピーしても構いません）。
-5. `dist/gif_cpu_monitor.exe` をZIPファイルに圧縮し、「Attach binaries by dropping them here or selecting them.」のエリアにドラッグ＆ドロップしてアップロードします。
+5. `dist/cpu_monitor_ultrafast_utada.exe` と `dist/cpu_monitor_happycat.exe` をZIPファイルに圧縮し、「Attach binaries by dropping them here or selecting them.」のエリアにドラッグ＆ドロップしてアップロードします。各GIFを利用者に配布できる権利も確認してください。
 6. **「Publish release」** ボタンを押せば公開完了です！
 
-これ以降、他の人は `gif_cpu_monitor.exe` をダウンロードしてそのまま実行できるようになります。
+これ以降、他の人は好きなバージョンをダウンロードして実行できます。

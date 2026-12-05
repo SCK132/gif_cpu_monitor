@@ -21,6 +21,13 @@ from PyQt6.QtWidgets import (
 )
 
 
+def looping_movie(path: str, parent=None) -> QMovie:
+    movie = QMovie(path, parent=parent)
+    # Some GIFs specify a finite loop count. Restart them after their last frame.
+    movie.finished.connect(movie.start)
+    return movie
+
+
 class BottomBarOverlay(QWidget):
     def __init__(self, gif_path: str, mode: str) -> None:
         super().__init__()
@@ -52,26 +59,30 @@ class BottomBarOverlay(QWidget):
         else:  # logical
             count = psutil.cpu_count(logical=True) or 1
 
+        screen = QApplication.primaryScreen()
+        pix = QPixmap(self.gif_path)
+        available_width = screen.availableGeometry().width() if screen else 1920
+        width = max(1, min(max(32, pix.width()), available_width // count))
+        height = max(1, round(width * pix.height() / max(1, pix.width())))
         for _ in range(count):
             lbl = QLabel()
             lbl.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
             lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            mov = QMovie(self.gif_path)
+            lbl.setFixedSize(width, height)
+            lbl.setScaledContents(True)
+            mov = looping_movie(self.gif_path, lbl)
             mov.start()
             lbl.setMovie(mov)
             layout.addWidget(lbl)
             self.movies.append(mov)
 
-        screen = QApplication.primaryScreen()
         if screen is not None:
             geo = screen.availableGeometry()
-            pix = QPixmap(self.gif_path)
-            h = max(32, pix.height())
-            w_single = max(32, pix.width())
-            total_w = w_single * count
+            h = height
+            total_w = width * count
             
-            start_x = geo.right() - total_w
-            start_y = geo.bottom() - h
+            start_x = geo.right() - total_w + 1
+            start_y = geo.bottom() - h + 1
             self.setGeometry(start_x, start_y, total_w, h)
 
     def mousePressEvent(self, event) -> None:
@@ -111,7 +122,7 @@ class ReleaseOverlay(QWidget):
     def __init__(self, gif_path: str) -> None:
         super().__init__()
         self.gif_path = gif_path
-        self.movie = QMovie(self.gif_path)
+        self.movie = looping_movie(self.gif_path, self)
         self.movie.frameChanged.connect(self.update)
         self.movie.start()
         self._build_window()
@@ -187,7 +198,8 @@ class CpuGifWidget(QWidget):
         super().__init__()
 
         # Load settings
-        self.settings = QSettings("GifCpuMonitor", "CpuMonitor")
+        executable_name = Path(sys.executable).stem if getattr(sys, "frozen", False) else "CpuMonitor"
+        self.settings = QSettings("GifCpuMonitor", executable_name)
         self.cpu_mode = self.settings.value("cpu_mode", "total")
         self.gif_path = self.settings.value("gif_path", self._default_gif_path())
         if not os.path.exists(self.gif_path):
@@ -204,7 +216,7 @@ class CpuGifWidget(QWidget):
         self.show_bottom_bar = self.settings.value("show_bottom_bar", True, type=bool)
 
         # Movie for the tray icon
-        self.tray_movie = QMovie(self.gif_path)
+        self.tray_movie = looping_movie(self.gif_path, self)
         self.tray_movie.start()
 
         # Window appearance (hidden by default, used only as a base)
@@ -213,6 +225,7 @@ class CpuGifWidget(QWidget):
         self.hide()
 
         self.tray = QSystemTrayIcon(self)
+        self.extra_trays: list[tuple[QSystemTrayIcon, QMovie]] = []
         self._update_tray_icon()
         self.tray.show()
 
@@ -275,10 +288,30 @@ class CpuGifWidget(QWidget):
         self.menu.addAction("Exit", lambda: QApplication.quit())
 
         self.tray.setContextMenu(self.menu)
+        self._sync_tray_count()
+
+    def _sync_tray_count(self) -> None:
+        count = 1 if self.cpu_mode == "total" else (psutil.cpu_count(logical=self.cpu_mode == "logical") or 1)
+        while len(self.extra_trays) > count - 1:
+            tray, movie = self.extra_trays.pop()
+            tray.hide()
+            movie.stop()
+            tray.deleteLater()
+            movie.deleteLater()
+        while len(self.extra_trays) < count - 1:
+            tray = QSystemTrayIcon(self)
+            tray.setContextMenu(self.menu)
+            movie = looping_movie(self.gif_path, tray)
+            movie.frameChanged.connect(lambda _, t=tray, m=movie: self._set_movie_icon(t, m))
+            self.extra_trays.append((tray, movie))
+            movie.start()
+            self._set_movie_icon(tray, movie)
+            tray.show()
 
     def _set_cpu_mode(self, mode: str) -> None:
         self.cpu_mode = mode
         self.settings.setValue("cpu_mode", mode)
+        self._sync_tray_count()
         if self.bottom_bar is not None:
             self.bottom_bar.close()
             self.bottom_bar.deleteLater()
@@ -290,15 +323,25 @@ class CpuGifWidget(QWidget):
             None, "Select GIF", "", "GIF Files (*.gif);;All Files (*)"
         )
         if file_path:
+            self._set_gif(file_path)
+
+    def _set_gif(self, file_path: str) -> None:
+        if file_path:
             self.gif_path = file_path
             self.settings.setValue("gif_path", self.gif_path)
             
             self.tray_movie.stop()
             self.tray_movie.setFileName(self.gif_path)
             self.tray_movie.start()
+            for tray, movie in self.extra_trays:
+                movie.stop()
+                movie.setFileName(self.gif_path)
+                movie.start()
 
             if self.bottom_bar is not None:
-                self.bottom_bar.update_gif(self.gif_path)
+                self.bottom_bar.close()
+                self.bottom_bar.deleteLater()
+                self._create_bottom_bar()
 
             if self.release_overlay is not None:
                 was_visible = self.release_overlay.isVisible()
@@ -360,7 +403,10 @@ class CpuGifWidget(QWidget):
         self._update_tray_icon()
 
     def _update_tray_icon(self) -> None:
-        pix = self.tray_movie.currentPixmap()
+        self._set_movie_icon(self.tray, self.tray_movie)
+
+    def _set_movie_icon(self, tray: QSystemTrayIcon, movie: QMovie) -> None:
+        pix = movie.currentPixmap()
         if not pix.isNull():
             scaled = pix.scaled(
                 64,
@@ -368,11 +414,11 @@ class CpuGifWidget(QWidget):
                 Qt.AspectRatioMode.KeepAspectRatio,
                 Qt.TransformationMode.SmoothTransformation,
             )
-            self.tray.setIcon(QIcon(scaled))
+            tray.setIcon(QIcon(scaled))
             return
 
         fallback = self.style().standardIcon(QStyle.StandardPixmap.SP_ComputerIcon)
-        self.tray.setIcon(fallback)
+        tray.setIcon(fallback)
 
     def _calculate_speed(self, cpu_val: float) -> int:
         response = (cpu_val / 100.0) ** 0.65
@@ -401,13 +447,19 @@ class CpuGifWidget(QWidget):
                     cpu_vals.append(0.0)
 
         # Update Tray Icon
-        self.tray.setToolTip(f"CPU: {total_cpu:.1f}%")
+        first_cpu = cpu_vals[0] if cpu_vals else total_cpu
+        self.tray.setToolTip(f"CPU: {first_cpu:.1f}%")
         tray_speed = self._calculate_speed(total_cpu)
-        self.tray_movie.setSpeed(tray_speed)
-        if self.stop_enabled and total_cpu < self.stop_threshold:
+        self.tray_movie.setSpeed(self._calculate_speed(first_cpu))
+        if self.stop_enabled and first_cpu < self.stop_threshold:
             self.tray_movie.setPaused(True)
         else:
             self.tray_movie.setPaused(False)
+        for i, (tray, movie) in enumerate(self.extra_trays, start=1):
+            value = cpu_vals[i] if i < len(cpu_vals) else 0.0
+            tray.setToolTip(f"CPU {i + 1}: {value:.1f}%")
+            movie.setSpeed(self._calculate_speed(value))
+            movie.setPaused(self.stop_enabled and value < self.stop_threshold)
 
         # Update Release Overlay (always Total CPU speed)
         if self.release_overlay is not None and self.release_overlay.isVisible():
