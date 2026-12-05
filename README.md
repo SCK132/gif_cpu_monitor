@@ -59,13 +59,4 @@ python -m pip install -r requirements.txt pyinstaller
 
 ビルドが完了すると、`dist/cpu_monitor_animation.exe`、`dist/cpu_monitor_ultrafast_utada.exe`、`dist/cpu_monitor_happycat.exe`、`dist/cpu_monitor_utada.exe` が作成されます。それぞれ名前のGIFを初期状態で内蔵し、単体で実行できます。設定は各exeで別々に保存されます。
 
-### 2. GitHub Releases での配布
-
-1. ご自身の GitHub リポジトリのページを開きます。
-2. 右側にある **「Releases」** の項目から **「Create a new release」** をクリックします。
-3. **Choose a tag** で適当なバージョン名（例: `v1.0.0`）を入力し、Create new tag を選びます。
-4. **Release title** にタイトル（例: `Initial Release`）を入力し、**Describe this release** にアプリの説明や使い方を書きます（このREADMEの内容をコピーしても構いません）。
-5. 配布するバージョンのexe（例: `dist/cpu_monitor_animation.exe`）をZIPファイルに圧縮し、「Attach binaries by dropping them here or selecting them.」のエリアにドラッグ＆ドロップしてアップロードします。GIFを利用者に配布できる権利も確認してください。
-6. **「Publish release」** ボタンを押せば公開完了です！
-
 これ以降、他の人は好きなバージョンをダウンロードして実行できます。
